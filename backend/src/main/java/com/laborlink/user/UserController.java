@@ -7,13 +7,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/users")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "${app.cors.allowed-origins}")
 public class UserController {
     private final UserRepository users;
 
-    public UserController(UserRepository users) {
-        this.users = users;
-    }
+    public UserController(UserRepository users) { this.users = users; }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
