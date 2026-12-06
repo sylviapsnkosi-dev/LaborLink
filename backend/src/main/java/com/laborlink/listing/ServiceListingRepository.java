@@ -7,4 +7,5 @@ public interface ServiceListingRepository extends JpaRepository<ServiceListing, 
     List<ServiceListing> findByActiveTrueOrderByCreatedAtDesc();
     List<ServiceListing> findByActiveTrueAndCategoryIgnoreCaseOrderByCreatedAtDesc(String category);
     List<ServiceListing> findByActiveTrueAndLocationContainingIgnoreCaseOrderByCreatedAtDesc(String location);
+    List<ServiceListing> findByActiveTrueAndCategoryIgnoreCaseAndLocationContainingIgnoreCaseOrderByCreatedAtDesc(String category, String location);
 }
