@@ -11,7 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/listings")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "${app.cors.allowed-origins}")
 public class ServiceListingController {
     private final ServiceListingRepository listings;
     private final UserRepository users;
@@ -26,10 +26,14 @@ public class ServiceListingController {
         @RequestParam(required = false) String category,
         @RequestParam(required = false) String location
     ) {
+        boolean hasCategory = category != null && !category.isBlank();
+        boolean hasLocation = location != null && !location.isBlank();
         List<ServiceListing> results;
-        if (category != null && !category.isBlank()) {
+        if (hasCategory && hasLocation) {
+            results = listings.findByActiveTrueAndCategoryIgnoreCaseAndLocationContainingIgnoreCaseOrderByCreatedAtDesc(category.trim(), location.trim());
+        } else if (hasCategory) {
             results = listings.findByActiveTrueAndCategoryIgnoreCaseOrderByCreatedAtDesc(category.trim());
-        } else if (location != null && !location.isBlank()) {
+        } else if (hasLocation) {
             results = listings.findByActiveTrueAndLocationContainingIgnoreCaseOrderByCreatedAtDesc(location.trim());
         } else {
             results = listings.findByActiveTrueOrderByCreatedAtDesc();
