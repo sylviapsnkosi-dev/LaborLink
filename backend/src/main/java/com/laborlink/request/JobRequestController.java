@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/job-requests")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "${app.cors.allowed-origins}")
 public class JobRequestController {
     private final JobRequestRepository requests;
     private final ServiceListingRepository listings;
@@ -35,8 +35,30 @@ public class JobRequestController {
         if (hirer.getRole() != AccountRole.HIRER) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only hirer accounts can request a service.");
         }
+        if (listing.getWorker().getId().equals(hirer.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot request your own service listing.");
+        }
         JobRequest saved = requests.save(new JobRequest(listing, hirer, body.message().trim()));
         return JobRequestResponse.from(saved);
+    }
+
+    @PatchMapping("/{id}/status")
+    public JobRequestResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UpdateJobRequestStatus body) {
+        JobRequest request = requests.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Job request not found."));
+        JobRequestStatus current = request.getStatus();
+        JobRequestStatus next = body.status();
+
+        boolean allowed = switch (current) {
+            case PENDING -> next == JobRequestStatus.ACCEPTED || next == JobRequestStatus.DECLINED || next == JobRequestStatus.CANCELLED;
+            case ACCEPTED -> next == JobRequestStatus.COMPLETED || next == JobRequestStatus.CANCELLED;
+            default -> false;
+        };
+        if (!allowed) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That status transition is not allowed.");
+        }
+        request.setStatus(next);
+        return JobRequestResponse.from(requests.save(request));
     }
 
     @GetMapping("/hirer/{hirerId}")
