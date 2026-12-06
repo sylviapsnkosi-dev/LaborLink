@@ -1,15 +1,15 @@
 # LaborLink
 
-LaborLink is a service marketplace that connects people who need work done (hirers) with workers who offer services.
+LaborLink is a full-stack service marketplace concept connecting people who need work done (hirers) with local workers who offer services.
 
-## Planned MVP
+## Current MVP features
 
-- Worker and hirer account registration
-- Worker profiles and service listings
-- Search and filter services by category and location
-- Hirer job requests
-- Ratings and reviews
-- Basic profile and listing management
+- Create a worker or hirer profile
+- Publish worker service listings
+- Browse services and filter by category and location
+- Submit a job request to a worker
+- Track job request status (pending, accepted, declined, completed or cancelled)
+- Submit a rating and review after a job is completed
 
 ## Technology stack
 
@@ -18,6 +18,7 @@ LaborLink is a service marketplace that connects people who need work done (hire
 - React Router
 - Tailwind CSS
 - Axios
+- Vite
 
 ### Backend
 - Java 21
@@ -28,29 +29,74 @@ LaborLink is a service marketplace that connects people who need work done (hire
 - Jakarta Validation
 
 ### Database
-- PostgreSQL (Neon)
+- PostgreSQL
+- Neon (cloud-hosted PostgreSQL)
 
 ### Build
 - Maven
 
-## Repository layout
+## Repository structure
 
 - `frontend/` — React application
 - `backend/` — Spring Boot REST API
 
-## Local development
+## Run locally
 
-Backend:
+### 1. Database
+
+Create a PostgreSQL database named `laborlink`, or use a Neon PostgreSQL database. Configure the backend environment variables before starting the API.
+
+### 2. Backend
+
+Requirements: Java 21 and Maven.
+
 ```bash
 cd backend
-./mvnw spring-boot:run
+mvn spring-boot:run
 ```
 
-Frontend:
+The API runs at `http://localhost:8080`.
+
+Backend environment variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | JDBC PostgreSQL connection URL |
+| `DATABASE_USERNAME` | Database username |
+| `DATABASE_PASSWORD` | Database password |
+| `CORS_ALLOWED_ORIGINS` | Allowed frontend origin |
+| `PORT` | Server port (defaults to 8080) |
+
+### 3. Frontend
+
+Requirements: Node.js and npm.
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Configure the PostgreSQL connection through environment variables before running the backend. Never commit database credentials or API secrets.
+The frontend runs at `http://localhost:5173`.
+
+Set `VITE_API_URL` if the backend is not running at `http://localhost:8080/api`.
+
+## API overview
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/api/users` | Create a worker or hirer profile |
+| GET | `/api/users/{id}` | Get a user profile |
+| GET | `/api/listings` | Browse services; optional `category` and `location` filters |
+| GET | `/api/listings/{id}` | Get one active service listing |
+| POST | `/api/listings` | Publish a worker service |
+| POST | `/api/job-requests` | Request a service |
+| GET | `/api/job-requests/hirer/{hirerId}` | View requests made by a hirer |
+| GET | `/api/job-requests/worker/{workerId}` | View requests for a worker |
+| PATCH | `/api/job-requests/{id}/status` | Update a request status |
+| POST | `/api/reviews` | Review a completed job |
+| GET | `/api/reviews/worker/{workerId}` | View a worker's reviews |
+
+## Important development note
+
+This is an early functional prototype. Authentication, authorization, identity verification, secure account sessions, production error handling and deployment hardening still need to be implemented before the application is used with real users or personal information. The current profile flow is for development/demo use only. Do not put real personal data into a public deployment yet.
